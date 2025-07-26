@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "49010501059",
+    "project_id": "objectdetection-apps",
+    "storage_bucket": "objectdetection-apps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:49010501059:android:858bda3e4dad558c71c976",
+        "android_client_info": {
+          "package_name": "com.example.objectdetection_apps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0Ks2RdhxkfUR7WnIopzNVFRCWSro5sI8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
