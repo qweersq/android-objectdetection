@@ -5,13 +5,19 @@ import '../../../data/providers/api.dart';
 import '../../home/controllers/home_controller.dart';
 import 'package:objectdetection_apps/services/database_helper.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:objectdetection_apps/config/config.dart';
+import 'package:objectdetection_apps/app/data/providers/api_provider.dart';
 
 class LoginController extends GetxController {
   var isLoading = false.obs;
   var errorMessage = ''.obs;
 
   // Fungsi login
-  Future<void> loginUser(String email, String password) async {
+  Future<void> loginUser(
+    String email,
+    String password, {
+    String? serverIp,
+  }) async {
     try {
       if (email.isEmpty || password.isEmpty) {
         errorMessage.value = "Email dan Password harus diisi";
@@ -19,6 +25,20 @@ class LoginController extends GetxController {
       }
 
       isLoading.value = true;
+
+      // 0. Simpan IP server jika ada
+      if (serverIp != null && serverIp.isNotEmpty) {
+        await AppConfig.setServerIp(serverIp);
+        print('✅ Server IP disimpan: $serverIp');
+
+        // Update base URL Dio jika menggunakan ApiProvider
+        try {
+          final apiProvider = Get.find<ApiProvider>();
+          apiProvider.updateBaseUrl();
+        } catch (e) {
+          // ApiProvider belum diinisialisasi, tidak masalah
+        }
+      }
 
       // 1. Ambil device_token dari Firebase
       final fcmToken = await FirebaseMessaging.instance.getToken();

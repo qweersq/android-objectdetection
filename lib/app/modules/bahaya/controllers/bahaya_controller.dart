@@ -9,12 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:mime/mime.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:path/path.dart';
+import 'dart:convert';
 
 class BahayaController extends GetxController {
-  // final ApiProvider _apiProvider = ApiProvider();
-  // final HomeController homeController = Get.find<HomeController>();
-
   var isLoading = false.obs;
+  var activeSensorInfo = ''.obs;
 
   final picker = ImagePicker();
 
@@ -24,8 +23,22 @@ class BahayaController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    alarmHandler.startAlarm();
     print("✅ Masuk halaman Bahaya, nyalakan alarm");
+    alarmHandler.startAlarm();
+
+    // Cek status audio setelah beberapa detik untuk debugging
+    Future.delayed(const Duration(seconds: 3), () {
+      alarmHandler.checkAudioStatus();
+    });
+
+    loadActiveSensor(); // Load data sensor aktif
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // Refresh data sensor aktif saat halaman siap
+    loadActiveSensor();
   }
 
   @override
@@ -33,6 +46,58 @@ class BahayaController extends GetxController {
     print("❌ Keluar dari halaman Bahaya, matikan alarm");
     alarmHandler.stopAlarm();
     super.onClose();
+  }
+
+  // Fungsi untuk mengambil data sensor aktif dari SQLite
+  Future<void> loadActiveSensor() async {
+    try {
+      final user = await DatabaseHelper().getUser();
+      final activeSensorId = user?['sensor_id'];
+
+      if (activeSensorId != null && activeSensorId != -1) {
+        // Coba ambil info sensor dari pending alerts
+        final pendingAlerts = await DatabaseHelper().getPendingAlerts();
+        final activeAlert = pendingAlerts.firstWhere(
+          (alert) => alert['sensor_id'] == activeSensorId,
+          orElse: () => <String, dynamic>{},
+        );
+
+        if (activeAlert.isNotEmpty) {
+          activeSensorInfo.value = getSensorInfo(activeAlert);
+        } else {
+          activeSensorInfo.value = 'Sensor $activeSensorId';
+        }
+
+        print("📥 Loaded active sensor: ${activeSensorInfo.value}");
+      } else {
+        activeSensorInfo.value = '';
+        print("📥 No active sensor found");
+      }
+    } catch (e) {
+      print("❌ Error loading active sensor: $e");
+    }
+  }
+
+  // Fungsi untuk mendapatkan sensor info dari payload
+  String getSensorInfo(Map<String, dynamic> alert) {
+    try {
+      final payload = json.decode(alert['payload']);
+      // Coba ambil sensor_code dari payload, jika tidak ada gunakan sensor_id
+      return payload['sensor_code'] ??
+          payload['sensor_name'] ??
+          'Sensor ${alert['sensor_id']}';
+    } catch (e) {
+      return 'Sensor ${alert['sensor_id']}';
+    }
+  }
+
+  // Fungsi untuk mendapatkan waktu dari created_at
+  DateTime getAlertTime(Map<String, dynamic> alert) {
+    try {
+      return DateTime.parse(alert['created_at']);
+    } catch (e) {
+      return DateTime.now();
+    }
   }
 
   Future<void> pickImage() async {
@@ -106,6 +171,8 @@ class BahayaController extends GetxController {
       if (response.statusCode == 200 || response.statusCode == 201) {
         await DatabaseHelper().deletePendingAlertBySensor(sensorId);
         print("✅ History submitted");
+        // Refresh data sensor aktif setelah berhasil submit
+        await loadActiveSensor();
         await handleHeningkan(); // matikan alarm & kembali
       } else {
         print("❌ Gagal submit history. Status: ${response.statusCode}");
@@ -135,6 +202,8 @@ class BahayaController extends GetxController {
         'sensor_id',
         nextAlert['sensor_id'],
       );
+      // Refresh data sensor aktif
+      await loadActiveSensor();
       Get.back();
     } else {
       // Antrian habis, reset alarm

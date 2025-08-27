@@ -4,7 +4,17 @@ import 'package:objectdetection_apps/app/data/models/sensor_model.dart'; // Tamb
 import 'package:objectdetection_apps/config/config.dart';
 
 class ApiProvider {
-  final Dio _dio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+  late final Dio _dio;
+  
+  ApiProvider() {
+    _dio = Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+  }
+  
+  // Fungsi untuk memperbarui base URL jika IP server berubah
+  void updateBaseUrl() {
+    _dio.options.baseUrl = AppConfig.baseUrl;
+    print('🔄 Base URL Dio diperbarui: ${AppConfig.baseUrl}');
+  }
 
   // Mendapatkan data sensor
   Future<Response<List<SensorModel>>> fetchSensorData() async {

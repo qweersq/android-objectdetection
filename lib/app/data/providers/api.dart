@@ -8,7 +8,7 @@ class ApiService {
     String password,
     String deviceToken,
   ) async {
-    const baseUrl = AppConfig.baseUrl;
+    final baseUrl = AppConfig.baseUrl;
     final url = Uri.parse('$baseUrl/api/mobile/login');
 
     print('Attempting to log in with email: $email $password');

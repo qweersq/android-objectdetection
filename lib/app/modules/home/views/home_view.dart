@@ -8,6 +8,7 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utils/size.configs.dart';
 import '../controllers/home_controller.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:objectdetection_apps/config/config.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({Key? key}) : super(key: key);
@@ -131,7 +132,43 @@ class HomeView extends GetView<HomeController> {
             child: Row(
               children: [
                 InkWell(
-                  onTap: () {},
+                  onTap: () {
+                    // Show dialog untuk reset IP server
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: Text("Server Settings"),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                "IP Server saat ini: ${AppConfig.isUsingCustomIp() ? AppConfig.getServerIp() : 'Default'}",
+                              ),
+                              SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: () async {
+                                        await AppConfig.resetToDefaultIp();
+                                        Navigator.of(context).pop();
+                                        Get.snackbar(
+                                          'Success',
+                                          'IP Server direset ke default',
+                                        );
+                                      },
+                                      child: Text("Reset ke Default"),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(

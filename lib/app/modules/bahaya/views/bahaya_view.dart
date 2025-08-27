@@ -10,6 +10,7 @@ import '../controllers/bahaya_controller.dart';
 import 'package:objectdetection_apps/app/modules/home/controllers/home_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:objectdetection_apps/services/alarm_audio_handler.dart';
 
 class BahayaView extends GetView<BahayaController> {
   BahayaView({super.key});
@@ -299,91 +300,60 @@ class BahayaView extends GetView<BahayaController> {
                     padding: const EdgeInsets.symmetric(horizontal: 25),
                     child: Column(
                       children: [
-                        // Sensor
-                        SingleChildScrollView(
-                          child: SizedBox(
-                            height: sizeH * 0.15,
-                            child: Obx(() {
-                              return ListView.separated(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                scrollDirection: Axis.vertical,
-                                shrinkWrap: true,
-                                itemCount: homeController
-                                    .sensorDetectedList
-                                    .length, // Menggunakan sensorDetectedList dari homeController
-                                itemBuilder: (context, index) {
-                                  final sensorData = homeController
-                                      .sensorDetectedList[index]; // Ambil data dari sensorDetectedList
-                                  return Container(
-                                    width: sizeW,
-                                    decoration: BoxDecoration(
-                                      color: BrightGray,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                sensorData
-                                                    .code, // Menampilkan nama sensor
-                                                textAlign: TextAlign.start,
-                                                style: textLargeBlack700,
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                DateFormat(
-                                                  'dd/MM/yyyy HH:mm',
-                                                ).format(
-                                                  sensorData.updatedAt,
-                                                ), // Format waktu deteksi
-                                                textAlign: TextAlign.end,
-                                                style: textLargeBlack700,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                                separatorBuilder:
-                                    (BuildContext context, int index) =>
-                                        const SizedBox(height: 10),
+                        // Sensor Aktif
+                        Container(
+                          height: sizeH * 0.15,
+                          child: Obx(() {
+                            if (bahayaController.activeSensorInfo.isEmpty) {
+                              return Center(
+                                child: Text(
+                                  'Tidak ada sensor aktif',
+                                  style: textLargeBlack400,
+                                  textAlign: TextAlign.center,
+                                ),
                               );
-                            }),
-                          ),
-                        ),
-                        SizedBox(height: sizeH * 0.025),
+                            }
 
-                        // Button atau Tombol "Emergency"
-                        GestureDetector(
-                          onTap: () {
-                            showEmergencyDialog(context);
-                          },
-                          child: Container(
-                            width: sizeW,
-                            decoration: BoxDecoration(
-                              color: MediumVermilion,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Text(
-                                "Emergency",
-                                textAlign: TextAlign.center,
-                                style: textLargeWhite700,
+                            return Container(
+                              width: sizeW,
+                              decoration: BoxDecoration(
+                                color: MediumVermilion.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: MediumVermilion,
+                                  width: 2,
+                                ),
                               ),
-                            ),
-                          ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '${bahayaController.activeSensorInfo.value} (Aktif)',
+                                          textAlign: TextAlign.start,
+                                          style: textLargeBlack700,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          'Sedang Ditangani',
+                                          textAlign: TextAlign.end,
+                                          style: textLargeBlack700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
                         ),
                         SizedBox(height: sizeH * 0.025),
 
@@ -409,6 +379,29 @@ class BahayaView extends GetView<BahayaController> {
                             ),
                           ),
                         ),
+                        SizedBox(height: sizeH * 0.025),
+
+                        // Button Test Audio (sementara untuk debugging)
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     alarmHandler.startAlarm();
+                        //   },
+                        //   child: Container(
+                        //     width: sizeW,
+                        //     decoration: BoxDecoration(
+                        //       color: Colors.orange,
+                        //       borderRadius: BorderRadius.circular(10),
+                        //     ),
+                        //     child: Padding(
+                        //       padding: const EdgeInsets.symmetric(vertical: 10),
+                        //       child: Text(
+                        //         "Test Audio",
+                        //         textAlign: TextAlign.center,
+                        //         style: textLargeWhite700,
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
